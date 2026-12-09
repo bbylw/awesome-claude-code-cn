@@ -1,23 +1,15 @@
 #!/usr/bin/env python3
 """Sync upstream (hesreallyhim/awesome-claude-code) into this CN repo.
 
-Source of truth in upstream:
-  - THE_RESOURCES_TABLE_NEW.csv  (rows, Active=TRUE only)
-  - config.yaml                  (category / sub-category order)
-  - README.md                    (template header/footer we keep, English)
+README.md is a Chinese translation of the upstream README.md.
+This script does not add its own text to README.md. It keeps the
+upstream structure, links, images, and badges. It translates only:
+  - the two intro paragraphs at the top,
+  - headings and table-of-contents labels (anchors follow the headings),
+  - entry descriptions, taken from data/zh.json by CSV ID.
 
-This script:
-  1. Copies upstream README.md verbatim to README_UPSTREAM.md (reference).
-  2. Copies the CSV + config.yaml to data/ (the site reads these at build time).
-  3. Copies assets/*.svg ticker images to assets/ and public/assets/.
-  4. Copies README_ALTERNATIVES/*.md (archival snapshots) verbatim.
-  5. Copies upstream LICENSE (CC BY-NC-ND 4.0) to LICENSE.
-  6. Regenerates the Chinese README.md from the *same* CSV+config,
-     with Chinese section headings / blurbs and shields.io badges
-     (same logic as upstream's awesome-list-entry-formatter.py).
-
-Run after `bash scripts/sync-upstream.sh` (or with a local clone at /tmp/up/repo),
-or standalone with UPSTREAM_DIR env var / --upstream <path>.
+Other sync steps (data/, assets/, README_ALTERNATIVES/, LICENSE,
+README_UPSTREAM.md) are unchanged from before.
 """
 
 from __future__ import annotations
@@ -31,11 +23,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# CN headings / labels. Keys are upstream English category names.
-CN_CATEGORY = {
+HEADINGS = {
+    "The Claude Code Ticker - A Sample of Claude Code Projects Around GitHub": "Claude Code 跑马灯 - GitHub 上 Claude Code 项目示例",
+    "Recently Added": "最新添加",
+    "Table of Contents": "目录",
     "Start Here": "从这里开始",
     "From Anthropic": "来自 Anthropic",
     "Documentation, Knowledge & Learning": "文档、知识与学习",
+    "Obsidian": "Obsidian",
+    "Data Visualization": "数据可视化",
     "Open Source Contribution & Maintenance": "开源贡献与维护",
     "Research & Scientific Inquiry": "研究与科学探究",
     "Providers, Runtime & Integration Infrastructure": "提供商、运行时与集成基础设施",
@@ -49,117 +45,88 @@ CN_CATEGORY = {
     "Infrastructure & DevOps": "基础设施与 DevOps",
     "Security": "安全",
     "Agent Orchestration": "代理编排",
+    "Ralph Wiggum": "Ralph Wiggum",
+    "Dynamic Workflows": "动态工作流",
+    "SDLC": "SDLC",
     "Skills": "技能",
     "Memory & Context Persistence": "记忆与上下文持久化",
     "Observability & Monitoring": "可观测性与监控",
+    "Session Monitors": "会话监控",
+    "Usage & Cost": "用量与成本",
+    "Observability": "可观测性",
     "Configuration": "配置",
     "Testing": "测试",
     "Linting": "代码检查",
     "Multi-Purpose": "多用途",
     "Lists & Collections": "列表与合集",
 }
-CN_SUBCATEGORY = {
-    "Obsidian": "Obsidian",
-    "Data Visualization": "数据可视化",
-    "Ralph Wiggum": "Ralph Wiggum",
-    "Dynamic Workflows": "动态工作流",
-    "SDLC": "软件开发生命周期（SDLC）",
-    "Session Monitors": "会话监控",
-    "Usage & Cost": "用量与成本",
-    "Observability": "可观测性",
+
+INTRO = {
+    "_A hand-picked collection of the finest of resources for the most awesome of agents, [Claude Code](https://code.claude.com/docs/), the undisputed champion of coding companions, from the unstoppable team at [Anthropic PBC](https://github.com/anthropics/claude-code). A delectable showcase of top tier skills, ambidextrous agents, scintillating status lines, top notch developer tooling, and also we have plugins. Suitable for beginners and veterans, with an emphasis on code quality, security, and originality._": "_精选最顶级资源的合集，献给最厉害的智能体 [Claude Code](https://code.claude.com/docs/)，它来自 [Anthropic PBC](https://github.com/anthropics/claude-code) 这个势不可挡的团队，是无可争议的编码伙伴冠军。这里有顶级技能、双手灵活的智能体、闪亮的状态栏、一流的开发者工具，还有插件。适合初学者也适合老手，强调代码质量、安全与原创性。_",
+    'The current iteration of the list, such as you see it today, was launched with the express intent to highlight resources that were _not_ on the last iteration, and in particular to make selections from the list of recommendations. However, this is only temporary - resources will continue to be added over the coming weeks, and "legacy" resources will be migrated to the new format. So, if you had been featured on the list before, and you don\'t see your project now, that\'s the reason why - "legacy" resources that are still maintained and awesome will be added back in soon - _and_, in the meantime, they are also preserved (but will not be updated) in the [README_ALTERNATIVES](README_ALTERNATIVES/) directory.': '本期列表的推出目的很明确：突出上一期没有的资源，尤其从推荐列表中做挑选。不过这只是暂时的，未来几周还会继续添加资源，「遗留」资源会迁到新格式。所以如果你以前上过榜、现在没看到你的项目，原因就在这里：仍在维护且优秀的「遗留」资源很快会加回来，并且在此期间也会保存在 [README_ALTERNATIVES](README_ALTERNATIVES/) 目录中（但不再更新）。',
+}
+
+# Upstream README escapes some characters in these descriptions.
+EXTRA_DESC = {
+    "A mirror of the Anthropic&copy; PBC documentation site for Claude/Code, but with bonus features like full-text search and query-time updates - up-to-the-minute, fully-indexed information so that Claude Code can read about itself.": "Anthropic&copy; PBC 文档站（Claude/Code）的镜像，但加了全文搜索和查询时更新等额外功能：信息最新且完全索引，让 Claude Code 能读关于自己的资料。",
+    "A plugin that makes Claude a persistent D&D 5e Dungeon Master: real-RNG dice, combat and condition tracking, 2014/2024 rulesets, PDF module import with enforced story beats, campaign state that survives context compaction, and an optional TV/phone display companion for in-person play.": "让 Claude 成为持久 D&D 5e 地城主的插件：真实 RNG 掷骰、战斗和状态追踪、2014/2024 规则集、PDF 模组导入并强制剧情节拍、战役状态在上下文压缩后保留，并可选电视/手机显示伴侣供线下游玩。",
+    "Ultra-fast token &amp; cost tracker for LLM Token Usage (e.g. Claude Code)": "超快的 LLM Token 用量追踪器（例如 Claude Code）工具。",
+    "A mature MCP server (plus a 33-endpoint REST API) that drives Google NotebookLM for citation-backed Q&amp;A and full Studio generation (audio, video, infographics, reports), with multi-account TOTP re-auth. Notably well-maintained and security-attentive — batch-tested on overnight 1,000-question runs, with a documented changelog that includes patching a transitive XSS advisory.": "成熟的 MCP 服务器（另有 33 个端点的 REST API），驱动 Google NotebookLM 做带引用的问答和完整 Studio 生成（音频、视频、信息图、报告），支持多账号 TOTP 重新登录。维护良好且重视安全：有隔夜 1000 问批量测试，更新日志还记录了传递性 XSS 漏洞的修补。",
+    "A Claude Code development harness that enables reliable high-quality development through an autonomous Plan -&gt; Work -&gt; Review cycle. Well documented and includes an Output Style.": "Claude Code 开发框架，通过自主的计划→工作→审查循环实现可靠高质量开发。文档完善，包含 Output Style。",
+    "One local, searchable index of your AI coding-agent history Claude Code, Codex, Cursor, Gemini &amp; more. Keyword + semantic search, MCP server, CLI &amp; VS Code extension.": "本地可搜索的 AI 编程智能体历史索引：Claude Code、Codex、Cursor、Gemini 等。关键词加语义搜索，MCP 服务器、CLI 和 VS Code 扩展。",
+    "Open-source unified usage dashboard for Claude — track tokens, quota, costs across Claude Code, claude.ai &amp; API in one panel. 开源 Claude 全平台用量监控面板，聚合 Claude Code / claude.ai / API 数据，适用于 Pro/Max 订阅用户与开发者。https://dyp23yngrtumg.ok.kimi.link": "开源统一用量仪表盘（Claude）：在一个面板追踪 Claude Code、claude.ai 与 API 的 token、配额、成本。开源 Claude 全平台用量监控面板，聚合 Claude Code / claude.ai / API 数据，适用于 Pro/Max 订阅用户与开发者。https://dyp23yngrtumg.ok.kimi.link",
+    "The prettiest statusline for Claude Code — pure bash, never blocks your prompt. Usage quota, context window, git status &amp; more.": "Claude Code 最有颜值的状态栏：纯 bash，永不阻塞提示符。含用量配额、上下文窗口、git 状态等。",
 }
 
 
 def slugify(name: str) -> str:
-    # GitHub anchor: lowercase, drop punctuation (incl. CJK punctuation), spaces -> hyphens, keep unicode letters.
     s = name.lower()
     s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
     return re.sub(r"\s+", "-", s.strip())
 
 
-def parse_github(link: str):
-    m = re.match(r"https?://(?:www\.)?github\.com/([^/]+)/([^/]+?)(?:\.git)?(?:[/?#].*)?$", (link or "").strip())
-    if not m:
-        return None
-    owner, repo = m.group(1), m.group(2)
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", owner) or not re.fullmatch(r"[A-Za-z0-9_.-]+", repo):
-        return None
-    return owner, repo
-
-
-BADGE_STYLE = "style=flat-square&labelColor=2b2b2b&color=6b6b6b"
-BADGE_SPECS = [
-    ("created", "https://img.shields.io/github/created-at/{o}/{r}"),
-    ("last-commit", "https://img.shields.io/github/last-commit/{o}/{r}"),
-    ("license", "https://img.shields.io/github/license/{o}/{r}"),
-    ("stars", "https://img.shields.io/github/stars/{o}/{r}"),
-]
-
-
-def badges(owner: str, repo: str) -> str:
-    parts = [f'<img src="{tmpl.format(o=owner, r=repo)}?{BADGE_STYLE}" alt="{alt}">' for alt, tmpl in BADGE_SPECS]
-    return "&nbsp;&nbsp;".join(parts)
-
-
-def md_text(s: str) -> str:
-    return (s or "").replace("<", "&lt;").replace(">", "&gt;")
-
-
-ZH: dict[str, str] = {}
-
-
-def load_translations() -> None:
-    global ZH
-    p = ROOT / "data" / "zh.json"
-    if p.exists():
-        ZH = json.loads(p.read_text(encoding="utf-8"))
-
-
-def format_entry(row: dict) -> str:
-    name = md_text((row.get("Display Name") or "").strip())
-    link = ((row.get("Link") or "").strip()).replace("<", "%3C").replace(">", "%3E")
-    desc = md_text((row.get("Description") or "").strip())
-    zh = ZH.get((row.get("ID") or "").strip(), "")
-    if zh:
-        desc = zh
-    author_name = md_text((row.get("Author Name") or "").strip())
-    author_link = ((row.get("Author Link") or "").strip()).replace("<", "%3C").replace(">", "%3E")
-    author = f"[{author_name}]({author_link})" if author_name and author_link else author_name
-    by = f"，作者：{author}" if author else ""
-    dash = f" - {desc}" if desc else ""
-    bullet = f"- [{name}]({link}){by}{dash}"
-    parsed = parse_github(link)
-    if not parsed:
-        return bullet
-    return f"{bullet}  \n{badges(*parsed)}"
-
-
-def load_config(path: Path):
-    try:
-        import yaml  # type: ignore
-    except ImportError:
-        yaml = None
-    if yaml is not None:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        cats = []
-        for raw in data.get("categories") or []:
-            subs = []
-            for s in raw.get("subcategories") or []:
-                subs.append(s if isinstance(s, str) else s.get("name", ""))
-            cats.append({"name": raw.get("name", "") if isinstance(raw, dict) else raw, "subcategories": subs})
-        return cats
-    # Fallback: tiny parser for the exact upstream shape.
-    cats, cur = [], None
-    for line in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r'\s{2}-\s*name:\s*"?([^"]+)"?\s*$', line)
-        if m:
-            cur = {"name": m.group(1).strip(), "subcategories": []}
-            cats.append(cur)
+def translate_readme(upstream_text: str, desc_map: dict[str, str]) -> str:
+    out: list[str] = []
+    for line in upstream_text.splitlines():
+        if line in INTRO:
+            out.append(INTRO[line])
             continue
-        m2 = re.match(r'\s{6}-\s*name:\s*"?([^"]+)"?\s*$', line)
-        if m2 and cur is not None:
-            cur["subcategories"].append(m2.group(1).strip())
-    return cats
+        m = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
+        if m and m.group(2) in HEADINGS:
+            out.append(f"{m.group(1)} {HEADINGS[m.group(2)]}")
+            continue
+        m = re.match(r"^(\s*- \[)(.+?)\]\(#.+?\)\s*$", line)
+        if m and m.group(2) in HEADINGS:
+            cn = HEADINGS[m.group(2)]
+            out.append(f"{m.group(1)}{cn}](#{slugify(cn)})")
+            continue
+        if line.startswith("- ["):
+            mb = re.search(r" by \[[^\]]+\]\([^)]*\) - ", line)
+            if mb:
+                desc = line[mb.end():]
+                trail = "  " if desc.endswith("  ") else ""
+                core = desc.rstrip()
+                if core in EXTRA_DESC:
+                    out.append(line[: mb.end()] + EXTRA_DESC[core] + trail)
+                    continue
+                if core in desc_map:
+                    out.append(line[: mb.end()] + desc_map[core] + trail)
+                    continue
+            else:
+                m2 = re.match(r"^(- \[[^\]]+\]\([^)]+\) - )(.*?)$", line)
+                if m2:
+                    desc, trail = m2.group(2), ""
+                    core = desc.rstrip()
+                    if desc.endswith("  "):
+                        trail, core = "  ", core
+                    if core in EXTRA_DESC:
+                        out.append(m2.group(1) + EXTRA_DESC[core] + trail)
+                        continue
+                    if core in desc_map:
+                        out.append(m2.group(1) + desc_map[core] + trail)
+                        continue
+        out.append(line)
+    return "\n".join(out) + "\n"
 
 
 def main() -> int:
@@ -188,88 +155,16 @@ def main() -> int:
 
     with open(ROOT / "data" / "THE_RESOURCES_TABLE_NEW.csv", encoding="utf-8", newline="") as fh:
         rows = [r for r in csv.DictReader(fh) if (r.get("Active") or "").strip().upper() == "TRUE"]
-    load_translations()
-    missing_zh = [r.get("ID") for r in rows if (r.get("ID") or "").strip() not in ZH]
-    if missing_zh:
-        print(f"WARNING: {len(missing_zh)} entries have no Chinese translation in data/zh.json: {missing_zh[:10]}", file=sys.stderr)
-    config = load_config(ROOT / "data" / "config.yaml")
-    cats = {c["name"]: c for c in config}
-    # fail-closed like upstream: unknown category aborts
-    unknown = sorted({r["Category"] for r in rows if r["Category"] not in cats})
-    if unknown:
-        print(f"ERROR: categories not in config.yaml: {unknown}", file=sys.stderr)
-        return 1
+    zh_path = ROOT / "data" / "zh.json"
+    zh = json.loads(zh_path.read_text(encoding="utf-8")) if zh_path.exists() else {}
+    missing = [r.get("ID") for r in rows if (r.get("ID") or "").strip() not in zh]
+    if missing:
+        print(f"WARNING: {len(missing)} entries have no Chinese translation in data/zh.json: {missing[:10]}", file=sys.stderr)
+    desc_map = {(r.get("Description") or "").strip(): zh[r["ID"]] for r in rows if (r.get("Description") or "").strip() and r.get("ID") in zh}
 
-    by_cat: dict[str, list[dict]] = {}
-    for r in rows:
-        by_cat.setdefault(r["Category"], []).append(r)
-    for lst in by_cat.values():
-        lst.sort(key=lambda r: (r.get("Display Name") or "").lower())
-
-    total = len(rows)
-    lines: list[str] = []
-    lines += [
-        "<!-- GENERATED FILE: do not edit directly. Run: pnpm run sync -->",
-        "",
-        '<p align="center"><picture><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/awesome-claude-code-banner.png" alt="Awesome Claude Code" width="600"></picture></p>',
-        "",
-        "# Awesome Claude Code 中文版",
-        "",
-        "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)",
-        "",
-        "> 一个精心策划的技能、代理、插件、钩子和其他令人惊叹的工具列表，用于增强您的 [Claude Code](https://code.claude.com/docs/) 工作流程。",
-        "",
-        f"> 数据同步自上游 [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code)：`THE_RESOURCES_TABLE_NEW.csv` + `config.yaml` 中 {total} 个活跃条目。英文原文见 [README_UPSTREAM.md](README_UPSTREAM.md)。",
-        "",
-        "## 目录",
-        "",
-    ]
-    ordered = [c["name"] for c in config if c["name"] in by_cat]
-    for name in ordered:
-        cn = CN_CATEGORY.get(name, name)
-        lines.append(f"- [{cn}](#{slugify(cn)})")
-        for sub in cats[name]["subcategories"]:
-            if any(r.get("Sub-Category") == sub for r in by_cat[name]):
-                lines.append(f"  - [{CN_SUBCATEGORY.get(sub, sub)}](#{slugify(CN_SUBCATEGORY.get(sub, sub))})")
-        extra = sorted({r.get("Sub-Category") for r in by_cat[name] if r.get("Sub-Category") and r.get("Sub-Category") not in cats[name]["subcategories"]})
-        for sub in extra:
-            lines.append(f"  - [{CN_SUBCATEGORY.get(sub, sub)}](#{slugify(CN_SUBCATEGORY.get(sub, sub))})")
-    lines += ["", "## 最新添加", ""]
-    latest = sorted([r for r in rows if (r.get("Date Added") or "").strip()], key=lambda r: ((r.get("Date Added") or ""), (r.get("Display Name") or "").casefold()), reverse=True)[:6]
-    for r in latest:
-        lines.append(format_entry(r))
-        lines.append("")
-    for name in ordered:
-        cn = CN_CATEGORY.get(name, name)
-        lines += [f"## {cn}", "", f"<small>共 {len(by_cat[name])} 项</small>", ""]
-        direct = [r for r in by_cat[name] if not (r.get("Sub-Category") or "").strip()]
-        for r in direct:
-            lines.append(format_entry(r)); lines.append("")
-        for sub in cats[name]["subcategories"]:
-            sub_rows = [r for r in by_cat[name] if r.get("Sub-Category") == sub]
-            if not sub_rows:
-                continue
-            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", ""]
-            for r in sub_rows:
-                lines.append(format_entry(r)); lines.append("")
-        extra = sorted({r.get("Sub-Category") for r in by_cat[name] if r.get("Sub-Category") and r.get("Sub-Category") not in cats[name]["subcategories"]})
-        for sub in extra:
-            sub_rows = [r for r in by_cat[name] if r.get("Sub-Category") == sub]
-            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", ""]
-            for r in sub_rows:
-                lines.append(format_entry(r)); lines.append("")
-        lines.append("<br>")
-        lines.append("")
-    lines += [
-        "---",
-        "",
-        "## 许可",
-        "",
-        "上游列表采用 Creative Commons CC BY-NC-ND 4.0 许可，见 [LICENSE](LICENSE)。各条目归其各自作者所有。",
-        "",
-    ]
-    (ROOT / "README.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"synced {total} active rows, {len(ordered)} categories -> README.md")
+    upstream_text = (upstream / "README.md").read_text(encoding="utf-8")
+    (ROOT / "README.md").write_text(translate_readme(upstream_text, desc_map), encoding="utf-8")
+    print(f"translated upstream README ({len(desc_map)} descriptions) -> README.md")
     return 0
 
 
