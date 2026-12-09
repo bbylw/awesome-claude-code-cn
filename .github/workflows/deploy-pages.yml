@@ -1,0 +1,91 @@
+# Build with Vite+ (vp build) on Node 26 + latest pnpm, publish dist/ to GitHub Pages.
+# Actions are pinned to their latest releases (checked 2026-12-09):
+#   actions/checkout v7.0.1, pnpm/action-setup v6.1.1, actions/setup-node v7.2.0,
+#   actions/configure-pages v6.0.0, actions/upload-pages-artifact v5.0.0,
+#   actions/deploy-pages v5.0.1
+# pnpm version comes from the "packageManager" field in package.json
+# (currently pnpm@12.28.0), so CI always uses the project's pinned latest pnpm.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Top-level permissions are least-privilege; only the deploy job gets Pages write.
+permissions:
+  contents: read
+
+# One Pages deploy at a time; do not cancel a deploy already in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      # pnpm must come before setup-node so its cache can find pnpm.
+      # No `version:` here: action-setup reads package.json "packageManager".
+      - name: Set up pnpm (latest, from package.json)
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+          check-latest: true
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Build (vp build -> dist/)
+        run: pnpm run build
+
+      # Fail the deploy if the built page would load no stylesheet.
+      # vite.config.ts sets base: './', so dist/index.html must reference
+      # a relative bundled CSS file and that file must exist in dist/.
+      - name: Verify bundled CSS is referenced and present
+        shell: bash
+        run: |
+          set -euo pipefail
+          css_href="$(grep -oE 'href="\./assets/[^"]+\.css"' dist/index.html | head -1 || true)"
+          test -n "$css_href" || { echo "::error::dist/index.html has no bundled CSS link (./assets/*.css)"; exit 1; }
+          css_path="${css_href#href=\"./}"
+          css_path="${css_path%\"}"
+          test -f "dist/$css_path" || { echo "::error::CSS file published in dist/ is missing: $css_path"; exit 1; }
+          echo "OK: page loads bundled stylesheet $css_href"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Upload dist/ as Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

@@ -1,0 +1,26 @@
+{
+  "name": "awesome-claude-code-cn",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Awesome Claude Code 中文站 - 跟随上游 hesreallyhim/awesome-claude-code 更新，技术栈 Vite+ (vite-plus) + pnpm + Tailwind CSS 4",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
+    "pnpm": ">=12.28.0"
+  },
+  "scripts": {
+    "sync": "python3 scripts/sync.py",
+    "sync:upstream": "bash scripts/sync-upstream.sh",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite-plus": "1.10.0"
+  }
+}
