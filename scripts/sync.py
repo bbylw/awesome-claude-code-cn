@@ -23,6 +23,7 @@ or standalone with UPSTREAM_DIR env var / --upstream <path>.
 from __future__ import annotations
 
 import csv
+import json
 import re
 import shutil
 import sys
@@ -105,10 +106,23 @@ def md_text(s: str) -> str:
     return (s or "").replace("<", "&lt;").replace(">", "&gt;")
 
 
+ZH: dict[str, str] = {}
+
+
+def load_translations() -> None:
+    global ZH
+    p = ROOT / "data" / "zh.json"
+    if p.exists():
+        ZH = json.loads(p.read_text(encoding="utf-8"))
+
+
 def format_entry(row: dict) -> str:
     name = md_text((row.get("Display Name") or "").strip())
     link = ((row.get("Link") or "").strip()).replace("<", "%3C").replace(">", "%3E")
     desc = md_text((row.get("Description") or "").strip())
+    zh = ZH.get((row.get("ID") or "").strip(), "")
+    if zh:
+        desc = zh
     author_name = md_text((row.get("Author Name") or "").strip())
     author_link = ((row.get("Author Link") or "").strip()).replace("<", "%3C").replace(">", "%3E")
     author = f"[{author_name}]({author_link})" if author_name and author_link else author_name
@@ -175,6 +189,10 @@ def main() -> int:
 
     with open(ROOT / "data" / "THE_RESOURCES_TABLE_NEW.csv", encoding="utf-8", newline="") as fh:
         rows = [r for r in csv.DictReader(fh) if (r.get("Active") or "").strip().upper() == "TRUE"]
+    load_translations()
+    missing_zh = [r.get("ID") for r in rows if (r.get("ID") or "").strip() not in ZH]
+    if missing_zh:
+        print(f"WARNING: {len(missing_zh)} entries have no Chinese translation in data/zh.json: {missing_zh[:10]}", file=sys.stderr)
     config = load_config(ROOT / "data" / "config.yaml")
     cats = {c["name"]: c for c in config}
     # fail-closed like upstream: unknown category aborts
