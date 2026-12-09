@@ -4,128 +4,158 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Awesome Claude Code 中文精选列表：技能、智能体、插件、钩子与工具，跟随上游 hesreallyhim/awesome-claude-code 同步更新。" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#faf8f4" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Awesome Claude Code 中文精选列表" />
     <meta property="og:description" content="技能、智能体、插件、钩子与工具的中文精选列表，数据与中文 README 同源。" />
     <meta property="og:image" content="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/awesome-claude-code-banner.png" />
     <title>Awesome Claude Code 中文精选列表</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◆</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23BC4633'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>◆</text></svg>" />
   </head>
   <body>
-    <a class="skip-link" href="#latest-heading">跳到主要内容</a>
-    <div class="atmosphere-bg" aria-hidden="true"></div>
-    <div class="grid-pattern" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
 
-    <div class="content-wrapper">
-      <!-- Navigation -->
-      <nav class="nav-container" aria-label="主导航">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-12">
-          <div class="flex items-center justify-between h-20">
-            <div class="flex items-center gap-4">
-              <span class="font-['Syne'] font-bold text-lg tracking-tight">ACC</span>
-            </div>
-            <div class="desktop-nav flex items-center gap-10" id="desktop-nav"></div>
-            <button class="menu-toggle" id="menu-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
-              <span></span><span></span><span></span>
-            </button>
-          </div>
+    <!-- 顶部栏 -->
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="回到顶部">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span class="brand-text">
+            <strong>Awesome Claude Code</strong>
+            <small>中文精选列表</small>
+          </span>
+        </a>
+        <nav class="top-nav" id="desktop-nav" aria-label="主导航"></nav>
+        <div class="header-actions">
+          <a class="btn btn-dark btn-sm" href="https://github.com/bbylw/awesome-claude-code-cn" target="_blank" rel="noopener noreferrer">中文仓库</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer">上游仓库</a>
+          <button class="menu-btn" id="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+            <span></span><span></span><span></span>
+          </button>
         </div>
-      </nav>
-
-      <!-- Mobile Menu -->
-      <div class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog" aria-label="菜单">
-        <button class="close-menu" id="close-menu" aria-label="关闭菜单">×</button>
-        <div id="mobile-nav"></div>
       </div>
-
-      <!-- Hero Section -->
-      <section class="min-h-screen flex items-center px-6 lg:px-12 pt-20">
-        <div class="max-w-[1400px] mx-auto w-full">
-          <div class="asymmetric-grid">
-            <div class="col-span-8 reveal">
-              <span class="category-tag tag-terracotta mb-6">中文精选列表</span>
-              <h1 class="hero-title">Awesome<br />Claude Code</h1>
-              <p class="hero-description" id="hero-desc">
-                一个精心策划的技能、智能体、插件、钩子和其他令人惊叹的工具列表，用于增强您的 Claude Code 工作流程。
-              </p>
-              <div class="flex flex-wrap gap-4">
-                <a href="#start-here" class="cta-button">开始探索</a>
-                <a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer" class="cta-button-secondary">GitHub 仓库</a>
-              </div>
-              <div id="hero-ticker" class="mt-12"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Search + Latest Additions -->
-      <section class="py-24 px-6 lg:px-12 border-t border-[rgba(232,230,227,0.04)]" aria-labelledby="latest-heading">
-        <div class="max-w-[1400px] mx-auto">
-          <div class="section-header">
-            <span class="section-number">00</span>
-            <h2 class="section-title" id="latest-heading">最新添加</h2>
-          </div>
-          <p class="text-sm text-[var(--text-secondary)] max-w-3xl mb-8 leading-relaxed">
-            按上游 CSV 的“Date Added”倒序排列（与上游 Recently Added SVG 相同口径）。搜索会过滤下方全部分类。
-          </p>
-          <div class="search-row">
-            <input id="search" class="search-input" type="search" placeholder="搜索名称、作者、分类或描述…" aria-label="搜索资源" autocomplete="off" />
-            <button id="search-clear" class="search-clear" type="button" hidden>清除搜索</button>
-          </div>
-          <p id="search-result" class="search-result" role="status" aria-live="polite"></p>
-          <div id="latest" class="asymmetric-grid"></div>
-          <div id="recent-svg" class="mt-10"></div>
-        </div>
-      </section>
-
-      <!-- Category Sections (generated from data) -->
-      <main id="sections"></main>
-
-      <!-- Alternatives + Contribute -->
-      <section class="py-24 px-6 lg:px-12 border-t border-[rgba(232,230,227,0.04)]">
-        <div class="max-w-[1400px] mx-auto">
-          <div class="section-header">
-            <span class="section-number">✦</span>
-            <h2 class="section-title">其他版本与贡献</h2>
-          </div>
-          <p class="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            上游另存有归档版本（改版前的完整列表，非更新区）。推荐资源请走上游 issue 表单，不要直接开 PR。
-          </p>
-          <div class="alts-links">
-            <a href="README_ALTERNATIVES/README_AWESOME.md">README_AWESOME</a>
-            <a href="README_ALTERNATIVES/README_CLASSIC.md">README_CLASSIC</a>
-            <a href="README_ALTERNATIVES/README_EXTRA.md">README_EXTRA</a>
-            <a href="README_ALTERNATIVES/README_FLAT_ALL_AZ.md">README_FLAT_ALL_AZ</a>
-          </div>
-          <div class="mt-10">
-            <a href="https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml" target="_blank" rel="noopener noreferrer" class="cta-button">推荐新资源</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Footer -->
-      <footer class="py-16 px-6 lg:px-12 border-t border-[rgba(232,230,227,0.04)]">
-        <div class="max-w-[1400px] mx-auto">
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div>
-              <span class="font-['Syne'] font-bold text-lg tracking-tight">ACC</span>
-              <p class="text-xs text-[var(--text-secondary)] mt-2" id="footer-note">
-                本列表采用 Creative Commons CC BY-NC-ND 4.0 许可。数据同步自上游 hesreallyhim/awesome-claude-code。
-              </p>
-            </div>
-            <a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">GitHub</a>
-          </div>
-        </div>
-      </footer>
+    </header>
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <div class="mobile-menu-head">
+        <span>全部分类</span>
+        <button class="icon-btn" id="close-menu" type="button" aria-label="关闭菜单">×</button>
+      </div>
+      <nav id="mobile-nav" aria-label="移动端导航"></nav>
     </div>
 
+    <div id="top"></div>
+    <main id="main-content">
+      <!-- 主视觉 -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span>跟随上游同步更新 · 中文翻译</p>
+            <h1>Awesome<br />Claude Code</h1>
+            <p class="hero-sub">精选最顶级的技能、智能体、插件、钩子与开发者工具，献给最厉害的智能体 Claude Code。</p>
+            <p class="hero-desc" id="hero-desc">一个精心策划的技能、智能体、插件、钩子和其他令人惊叹的工具列表，用于增强您的 Claude Code 工作流程。</p>
+            <div class="hero-search">
+              <label class="visually-hidden" for="search">搜索资源</label>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="search" type="search" placeholder="搜索名称、作者、分类或描述…" autocomplete="off" />
+              <button id="search-clear" class="btn btn-light btn-sm" type="button" hidden>清除</button>
+            </div>
+            <p id="search-result" class="search-result" role="status" aria-live="polite"></p>
+            <div class="hero-stats" aria-label="统计">
+              <div class="stat"><strong id="stat-total">—</strong><span>收录资源</span></div>
+              <div class="stat"><strong id="stat-cats">—</strong><span>分类</span></div>
+              <div class="stat"><strong>CC</strong><span>BY-NC-ND 4.0</span></div>
+            </div>
+          </div>
+          <div class="hero-side">
+            <figure class="ticker-card">
+              <figcaption>
+                <span>Claude Code 跑马灯</span>
+                <span>GitHub 上 Claude Code 项目示例</span>
+              </figcaption>
+              <div id="hero-ticker"></div>
+            </figure>
+            <div class="hero-cta">
+              <a class="btn btn-accent" href="#start-here">开始探索 ↓</a>
+              <a class="btn btn-outline" href="https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml" target="_blank" rel="noopener noreferrer">推荐新资源</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 吸顶分类导航 -->
+      <div class="cat-bar" id="cat-bar">
+        <div class="wrap">
+          <nav class="cat-nav" id="cat-nav" aria-label="分类导航"></nav>
+        </div>
+      </div>
+
+      <!-- 最新添加 -->
+      <section class="section" id="latest-section" aria-labelledby="latest-heading">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">NEW</p>
+              <h2 id="latest-heading">最新添加</h2>
+            </div>
+            <p class="section-note">按上游 CSV 的“Date Added”倒序排列，与上游 Recently Added 相同口径。搜索会过滤下方全部分类。</p>
+          </div>
+          <div id="latest" class="card-grid"></div>
+          <figure class="recent-figure">
+            <div id="recent-svg"></div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 分类列表（数据生成） -->
+      <div id="sections"></div>
+
+      <!-- 其他版本与贡献 -->
+      <section class="section alt-section" aria-labelledby="alt-heading">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">ARCHIVE</p>
+              <h2 id="alt-heading">其他版本与贡献</h2>
+            </div>
+            <p class="section-note">上游另存有归档版本（改版前的完整列表，非更新区）。推荐资源请走上游表单，不要直接开 PR。</p>
+          </div>
+          <div class="alt-grid">
+            <a class="alt-card" href="README_ALTERNATIVES/README_AWESOME.md"><strong>README_AWESOME</strong><span>改版前完整列表</span></a>
+            <a class="alt-card" href="README_ALTERNATIVES/README_CLASSIC.md"><strong>README_CLASSIC</strong><span>经典版归档</span></a>
+            <a class="alt-card" href="README_ALTERNATIVES/README_EXTRA.md"><strong>README_EXTRA</strong><span>扩展版归档</span></a>
+            <a class="alt-card" href="README_ALTERNATIVES/README_FLAT_ALL_AZ.md"><strong>README_FLAT_ALL_AZ</strong><span>按名称平铺排序</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <p class="brand brand-footer"><span class="brand-mark" aria-hidden="true">◆</span><span class="brand-text"><strong>Awesome Claude Code</strong><small>中文精选列表</small></span></p>
+          <p>本列表采用 Creative Commons CC BY-NC-ND 4.0 许可。数据同步自上游 <a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer">hesreallyhim/awesome-claude-code</a>，描述为中文翻译，与仓库中文 README 同源。</p>
+        </div>
+        <nav aria-label="页脚导航">
+          <h3>快速入口</h3>
+          <ul id="footer-nav"></ul>
+        </nav>
+        <div>
+          <h3>仓库</h3>
+          <ul>
+            <li><a href="https://github.com/bbylw/awesome-claude-code-cn" target="_blank" rel="noopener noreferrer">中文仓库</a></li>
+            <li><a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer">上游仓库</a></li>
+            <li><a href="https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml" target="_blank" rel="noopener noreferrer">推荐新资源</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>Awesome Claude Code 中文版 · 技能 / 智能体 / 插件 / 钩子</span>
+        <span id="footer-count">—</span>
+      </div>
+    </footer>
+
+    <button id="back-top" class="back-top" type="button" aria-label="回到顶部" hidden>↑</button>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

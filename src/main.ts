@@ -1,8 +1,6 @@
 import { buildLatest, buildSections, sectionCount, totalActive, type CategorySection, type ResourceRow } from './data'
 import './style.css'
 
-const TAG_CLASSES = ['tag-terracotta', 'tag-sage', 'tag-ochre'] as const
-
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
   if (className) node.className = className
@@ -10,10 +8,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text 
   return node
 }
 
-function card(row: ResourceRow, tagClass: string, spanClass: string, delayClass = ''): HTMLElement {
-  const wrap = el('div', `${spanClass} resource-card reveal ${delayClass}`.trim())
-  wrap.dataset.search = `${row.name} ${row.authorName} ${row.description} ${row.category} ${row.subcategory}`.toLowerCase()
-  const inner = row.link ? el('a', 'card-link-wrap') : el('div')
+function card(row: ResourceRow, delayClass = ''): HTMLElement {
+  const wrap = el('article', `resource-card reveal ${delayClass}`.trim())
+  wrap.dataset.search = `${row.name} ${row.authorName} ${row.description} ${row.categoryCn} ${row.subcategoryCn} ${row.category} ${row.subcategory}`.toLowerCase()
+
+  const inner = row.link ? el('a', 'card-link-wrap') : el('div', 'card-link-wrap')
   if (row.link) {
     const a = inner as HTMLAnchorElement
     a.href = row.link
@@ -21,18 +20,22 @@ function card(row: ResourceRow, tagClass: string, spanClass: string, delayClass 
     a.rel = 'noopener noreferrer'
     a.setAttribute('aria-label', `打开 ${row.name}（新窗口）`)
   }
-  // Tag shows the subcategory in Chinese when known, else the category.
-  const tagText = row.subcategory ? (row.subcategoryCn || row.subcategory) : row.categoryCn || row.category
-  if (tagText) {
-    inner.appendChild(el('span', `category-tag ${tagClass}`, tagText))
-  }
-  inner.appendChild(el('h3', "text-lg font-['Syne'] font-semibold mb-3 resource-name", row.name))
+
+  const tags = el('div', 'card-tags')
+  if (row.subcategoryCn) tags.appendChild(el('span', 'tag tag-sub', row.subcategoryCn))
+  tags.appendChild(el('span', 'tag tag-main', row.categoryCn || row.category))
+  if (row.dateAdded) tags.appendChild(el('span', 'tag tag-date', row.dateAdded))
+  inner.appendChild(tags)
+
+  inner.appendChild(el('h3', 'resource-name', row.name))
   if (row.description) {
-    inner.appendChild(el('p', 'text-sm text-[var(--text-secondary)] mb-3 leading-relaxed', row.description))
+    inner.appendChild(el('p', 'resource-desc', row.description))
   }
   wrap.appendChild(inner)
+
+  const foot = el('div', 'card-foot')
   if (row.authorName) {
-    const authorLine = el('div', 'author-line')
+    const authorLine = el('span', 'author-line')
     authorLine.appendChild(document.createTextNode('作者：'))
     if (row.authorLink) {
       const a = el('a', 'author-link', row.authorName)
@@ -43,47 +46,77 @@ function card(row: ResourceRow, tagClass: string, spanClass: string, delayClass 
     } else {
       authorLine.appendChild(document.createTextNode(row.authorName))
     }
-    wrap.appendChild(authorLine)
+    foot.appendChild(authorLine)
+  } else {
+    foot.appendChild(el('span', '', row.categoryCn || row.category))
   }
+  if (row.link) foot.appendChild(el('span', 'card-arrow', '打开 ↗'))
+  wrap.appendChild(foot)
   return wrap
 }
 
-function renderNav(sections: CategorySection[]) {
-  const desktop = document.getElementById('desktop-nav')
-  const mobile = document.getElementById('mobile-nav')
-  const wanted: Array<[string, string]> = [
-    ['Start Here', '从这里开始'],
-    ['Agent Orchestration', '智能体编排'],
-    ['Skills', '技能'],
-    ['Observability & Monitoring', '可观测性'],
-    ['Status Lines', '状态栏'],
-    ['Security', '安全'],
-  ]
-  const picked = wanted
-    .map(([name, label]) => ({ section: sections.find((s) => s.name === name), label }))
-    .filter((x) => x.section)
-  const navItems =
-    picked.length > 0
-      ? picked
-      : sections.slice(0, 6).map((s) => ({ section: s, label: s.cnName }))
-  for (const { section: s, label } of navItems) {
+const TOP_NAV: Array<[string, string]> = [
+  ['Start Here', '从这里开始'],
+  ['Agent Orchestration', '智能体编排'],
+  ['Skills', '技能'],
+  ['Observability & Monitoring', '可观测性'],
+  ['Status Lines', '状态栏'],
+  ['Security', '安全'],
+]
+
+function appendNavLinks(host: HTMLElement | null, sections: CategorySection[], withCount: boolean) {
+  if (!host) return
+  const picked = TOP_NAV.map(([name, label]) => ({ section: sections.find((s) => s.name === name), label })).filter(
+    (x) => x.section,
+  )
+  const items =
+    picked.length > 0 ? picked : sections.slice(0, 6).map((s) => ({ section: s, label: s.cnName }))
+  for (const { section: s, label } of items) {
     if (!s) continue
-    const a = el('a', 'nav-link', label)
+    const a = el('a', '', label)
     a.href = `#${s.slug}`
-    desktop?.appendChild(a)
-    const m = el('a', 'mobile-menu-link', label)
-    m.href = `#${s.slug}`
-    mobile?.appendChild(m)
+    if (withCount) a.appendChild(el('span', 'nav-count', String(sectionCount(s))))
+    host.appendChild(a)
+  }
+}
+
+function renderHeaderNav(sections: CategorySection[]) {
+  appendNavLinks(document.getElementById('desktop-nav'), sections, false)
+  appendNavLinks(document.getElementById('mobile-nav'), sections, true)
+  const footerNav = document.getElementById('footer-nav')
+  if (footerNav) {
+    for (const s of sections) {
+      const li = document.createElement('li')
+      const a = el('a', '', s.cnName)
+      a.href = `#${s.slug}`
+      a.appendChild(el('small', '', String(sectionCount(s))))
+      li.appendChild(a)
+      footerNav.appendChild(li)
+    }
+  }
+}
+
+function renderCatNav(sections: CategorySection[]) {
+  const host = document.getElementById('cat-nav')
+  if (!host) return
+  const latest = el('a', 'cat-link', '最新添加')
+  latest.href = '#latest-section'
+  latest.dataset.target = 'latest-section'
+  host.appendChild(latest)
+  for (const s of sections) {
+    const a = el('a', 'cat-link', s.cnName)
+    a.href = `#${s.slug}`
+    a.dataset.target = s.slug
+    a.appendChild(el('small', '', String(sectionCount(s))))
+    host.appendChild(a)
   }
 }
 
 function renderLatest() {
   const host = document.getElementById('latest')
   if (!host) return
-  const latest = buildLatest(6)
-  latest.forEach((row, i) => {
-    const tag = TAG_CLASSES[i % TAG_CLASSES.length]
-    host.appendChild(card(row, tag, 'col-span-4', `delay-${(i % 4) + 1}`))
+  buildLatest(6).forEach((row, i) => {
+    host.appendChild(card(row, `delay-${(i % 4) + 1}`))
   })
   const svgHost = document.getElementById('recent-svg')
   if (svgHost) {
@@ -101,42 +134,35 @@ function renderSections(sections: CategorySection[]) {
   if (!main) return
   const fragment = document.createDocumentFragment()
   sections.forEach((section, idx) => {
-    const sec = el('section', 'py-24 px-6 lg:px-12 border-t border-[rgba(232,230,227,0.04)]')
+    const sec = el('section', 'cat-section')
     sec.id = section.slug
     sec.dataset.categorySection = section.slug
-    const container = el('div', 'max-w-[1400px] mx-auto')
-    const header = el('div', 'section-header')
-    header.appendChild(el('span', 'section-number', String(idx + 1).padStart(2, '0')))
-    header.appendChild(el('h2', 'section-title', section.cnName))
-    container.appendChild(header)
+    const container = el('div', 'wrap')
 
-    const count = sectionCount(section)
-    container.appendChild(el('p', 'count-line', `共 ${count} 项`))
+    const head = el('div', 'cat-head')
+    head.appendChild(el('span', 'cat-index', String(idx + 1).padStart(2, '0')))
+    head.appendChild(el('h2', '', section.cnName))
+    head.appendChild(el('span', 'cat-count', `共 ${sectionCount(section)} 项`))
+    if (section.name !== section.cnName) head.appendChild(el('span', 'cat-en', section.name))
+    container.appendChild(head)
 
-    const grid = el('div', 'asymmetric-grid')
-    const addCards = (rows: ResourceRow[]) => {
-      rows.forEach((row, i) => {
-        const tag = TAG_CLASSES[(idx + i) % TAG_CLASSES.length]
-        grid.appendChild(card(row, tag, 'col-span-4', `delay-${(i % 4) + 1}`))
-      })
+    const addGrid = (rows: ResourceRow[]) => {
+      if (rows.length === 0) return
+      const grid = el('div', 'card-grid')
+      rows.forEach((row, i) => grid.appendChild(card(row, `delay-${(i % 4) + 1}`)))
+      container.appendChild(grid)
     }
-    if (section.resources.length > 0) addCards(section.resources)
-    container.appendChild(grid)
 
+    addGrid(section.resources)
     const renderSub = (subCnName: string, rows: ResourceRow[]) => {
       if (rows.length === 0) return
       container.appendChild(el('h3', 'subcat-title', subCnName))
-      const subGrid = el('div', 'asymmetric-grid')
-      rows.forEach((row, i) => {
-        const tag = TAG_CLASSES[(idx + i) % TAG_CLASSES.length]
-        subGrid.appendChild(card(row, tag, 'col-span-4', `delay-${(i % 4) + 1}`))
-      })
-      container.appendChild(subGrid)
+      addGrid(rows)
     }
     for (const sub of section.subcategories) renderSub(sub.cnName, sub.resources)
     for (const sub of section.extraSubcategories) renderSub(sub.cnName, sub.resources)
 
-    if (count === 0) {
+    if (sectionCount(section) === 0) {
       container.appendChild(el('p', 'cat-empty', '（暂无条目）'))
     }
     sec.appendChild(container)
@@ -154,6 +180,15 @@ function renderHeroTicker() {
   img.loading = 'lazy'
   img.decoding = 'async'
   host.appendChild(img)
+}
+
+function renderStats(sections: CategorySection[]) {
+  const total = document.getElementById('stat-total')
+  if (total) total.textContent = String(totalActive())
+  const cats = document.getElementById('stat-cats')
+  if (cats) cats.textContent = String(sections.length)
+  const footerCount = document.getElementById('footer-count')
+  if (footerCount) footerCount.textContent = `共 ${totalActive()} 项资源 · ${sections.length} 个分类`
 }
 
 function wireMenu() {
@@ -178,7 +213,7 @@ function wireMenu() {
       toggle.focus()
     }
   })
-  // Smooth-scroll for in-page anchors (respecting prefers-reduced-motion via CSS).
+  // Smooth-scroll for in-page anchors.
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       const href = (anchor as HTMLAnchorElement).getAttribute('href')
@@ -192,6 +227,34 @@ function wireMenu() {
       }
     })
   })
+}
+
+function wireSpyAndBackTop() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.cat-link')]
+  const byId = new Map(links.map((l) => [l.dataset.target ?? '', l]))
+  const setActive = (id: string) => {
+    for (const l of links) l.classList.toggle('active', (l.dataset.target ?? '') === id)
+    byId.get(id)?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id)
+      }
+    },
+    { rootMargin: '-25% 0px -65% 0px', threshold: 0 },
+  )
+  document.querySelectorAll<HTMLElement>('#latest-section, [data-category-section]').forEach((s) => spy.observe(s))
+
+  const backTop = document.getElementById('back-top') as HTMLButtonElement | null
+  if (backTop) {
+    const onScroll = () => {
+      backTop.hidden = window.scrollY < 700
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    backTop.addEventListener('click', () => window.scrollTo({ top: 0 }))
+  }
 }
 
 function observeReveals() {
@@ -210,7 +273,7 @@ function observeReveals() {
         }
       }
     },
-    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+    { threshold: 0.06, rootMargin: '0px 0px -30px 0px' },
   )
   nodes.forEach((node) => {
     ;(node as HTMLElement).style.opacity = '0'
@@ -240,7 +303,6 @@ function wireSearch() {
       node.style.display = hit ? '' : 'none'
       if (hit && q) hits++
     })
-    // Hide category sections with no visible cards.
     document.querySelectorAll<HTMLElement>('[data-category-section]').forEach((sec) => {
       if (!q) {
         sec.style.display = ''
@@ -249,9 +311,7 @@ function wireSearch() {
       const anyVisible = sec.querySelector('[data-search]:not([style*="none"])')
       sec.style.display = anyVisible ? '' : 'none'
     })
-    if (resultInfo) {
-      resultInfo.textContent = q ? `找到 ${hits} 项` : ''
-    }
+    if (resultInfo) resultInfo.textContent = q ? `找到 ${hits} 项` : ''
     if (clearBtn) clearBtn.hidden = !q
   }
   input.addEventListener('input', () => {
@@ -273,11 +333,14 @@ function wireSearch() {
 
 function init() {
   const sections = buildSections()
-  renderNav(sections)
+  renderHeaderNav(sections)
+  renderCatNav(sections)
   renderHeroTicker()
+  renderStats(sections)
   renderLatest()
   renderSections(sections)
   wireMenu()
+  wireSpyAndBackTop()
   observeReveals()
   wireSearch()
   const heroDesc = document.getElementById('hero-desc')
