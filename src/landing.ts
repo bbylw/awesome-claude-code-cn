@@ -35,8 +35,6 @@ function renderStats(total: number, categoryCount: number) {
   if (totalEl) totalEl.textContent = String(total)
   const cats = document.getElementById('stat-cats')
   if (cats) cats.textContent = String(categoryCount)
-  const footerCount = document.getElementById('footer-count')
-  if (footerCount) footerCount.textContent = `共 ${total} 项资源 · ${categoryCount} 个分类`
 }
 
 /** Show only the latest six resources; the full list is on docs.html. */

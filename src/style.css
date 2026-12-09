@@ -375,12 +375,7 @@ a { color: var(--accent); }
 .footer-note { font-size: 13.5px; line-height: 1.7; color: #b7ae9e; }
 .footer-note a { color: #e8a08f; }
 .footer-note a:hover { color: #fff; }
-.footer-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-.footer-stats {
-  font-size: 13px; color: #9b9384; letter-spacing: 0.02em;
-  border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 14px;
-  white-space: nowrap;
-}
+.footer-side { display: flex; align-items: flex-end; }
 .site-footer a { color: #e8a08f; }
 .site-footer a:hover { color: #fff; }
 .footer-bottom {

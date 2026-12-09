@@ -231,9 +231,6 @@ function init() {
   renderMobileMenu(sections)
   renderLatest()
   renderSections(sections)
-  const summary = getSummary()
-  const footerCount = document.getElementById('footer-count')
-  if (footerCount) footerCount.textContent = `共 ${summary.total} 项资源 · ${sections.length} 个分类`
   initLenis()
   wireMenu()
   wireChrome()
