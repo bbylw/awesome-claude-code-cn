@@ -45,25 +45,21 @@ function renderLatest() {
   buildLatest(6).forEach((row, i) => {
     host.appendChild(card(row, `delay-${(i % 4) + 1}`))
   })
-  const svgHost = document.getElementById('recent-svg')
-  if (svgHost) {
-    const img = el('img', 'ticker-img')
-    img.src = `${import.meta.env.BASE_URL}assets/recently-added.svg`
-    img.alt = '最新添加的资源'
-    img.loading = 'lazy'
-    img.decoding = 'async'
-    svgHost.appendChild(img)
-  }
+
 }
 
 /** Overview of all 24 categories. Each tile links to that category on docs.html. */
 function renderCategories(categories: CategorySummary[]) {
   const host = document.getElementById('cat-overview')
   if (!host) return
-  categories.forEach((s, idx) => {
+  // 最多收录的分类排前面，落地页一眼看清哪里资源多（索引仍用原始顺序）。
+  const sorted = categories
+    .map((s, idx) => ({ s, idx }))
+    .sort((a, b) => b.s.count - a.s.count || a.idx - b.idx)
+  sorted.forEach(({ s }, rank) => {
     const tile = el('a', 'cat-tile reveal')
     tile.href = `docs.html#${s.slug}`
-    const idxEl = el('span', 'cat-tile-index', String(idx + 1).padStart(2, '0'))
+    const idxEl = el('span', 'cat-tile-index', String(rank + 1).padStart(2, '0'))
     tile.appendChild(idxEl)
     const body = el('span', 'cat-tile-body')
     body.appendChild(el('strong', '', s.cnName))
@@ -72,6 +68,23 @@ function renderCategories(categories: CategorySummary[]) {
     tile.appendChild(el('span', 'cat-tile-count', `${s.count} 项`))
     tile.appendChild(el('span', 'cat-tile-arrow', '→'))
     host.appendChild(tile)
+  })
+}
+
+function wireLandingSearch() {
+  const input = document.getElementById('landing-q') as HTMLInputElement | null
+  const goBtn = document.getElementById('landing-go') as HTMLButtonElement | null
+  if (!input) return
+  const go = () => {
+    const q = input.value.trim()
+    location.href = q ? `docs.html?q=${encodeURIComponent(q)}` : 'docs.html'
+  }
+  goBtn?.addEventListener('click', go)
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      go()
+    }
   })
 }
 
@@ -86,6 +99,7 @@ function init() {
   wireMenu()
   wireChrome()
   observeReveals()
+  wireLandingSearch()
 }
 
 init()

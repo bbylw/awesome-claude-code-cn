@@ -60,13 +60,19 @@
     <div id="top"></div>
     <main id="main-content">
       <!-- 主视觉 -->
-      <section class="hero">
+      <section class="hero" aria-labelledby="page-title">
         <div class="wrap hero-grid">
           <div class="hero-copy">
             <p class="eyebrow"><span class="dot" aria-hidden="true"></span>跟随上游同步更新</p>
-            <h1>Awesome<br />Claude Code</h1>
+            <h1 id="page-title">Awesome<br />Claude Code</h1>
             <p class="hero-sub">精选最顶级的技能、智能体、插件、钩子与开发者工具，献给最厉害的智能体 Claude Code。</p>
             <p class="hero-desc" id="hero-desc">一个精心策划的技能、智能体、插件、钩子和其他令人惊叹的工具列表，用于增强您的 Claude Code 工作流程。</p>
+            <div class="hero-search landing-search">
+              <label class="visually-hidden" for="landing-q">搜索资源</label>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="landing-q" type="search" placeholder="搜索名称、作者、分类或描述，回车去文档页…" autocomplete="off" />
+              <button id="landing-go" class="btn btn-accent btn-sm" type="button">搜索</button>
+            </div>
             <div class="hero-cta">
               <a class="btn btn-accent" href="docs.html">浏览全部资源 →</a>
               <a class="btn btn-outline" href="#latest-section">先看最新添加</a>
@@ -76,6 +82,12 @@
               <div class="stat"><strong id="stat-cats">—</strong><span>分类</span></div>
               <div class="stat"><strong>CC</strong><span>BY-NC-ND 4.0</span></div>
             </div>
+            <p class="hero-chips" aria-label="热门分类">
+              <a class="chip" href="docs.html#skills">技能 <small>15</small></a>
+              <a class="chip" href="docs.html#agent-orchestration">智能体编排 <small>32</small></a>
+              <a class="chip" href="docs.html#observability-monitoring">可观测性与监控 <small>35</small></a>
+              <a class="chip" href="docs.html#security">安全 <small>20</small></a>
+            </p>
           </div>
           <div class="hero-side">
             <figure class="ticker-card">
@@ -100,9 +112,7 @@
             <p class="section-note">按上游 CSV 的“Date Added”倒序排列，与上游 Recently Added 相同口径。<a href="docs.html#latest-section">查看文档页全部列表 →</a></p>
           </div>
           <div id="latest" class="card-grid"></div>
-          <figure class="recent-figure">
-            <div id="recent-svg"></div>
-          </figure>
+          <p class="latest-more"><a class="btn btn-outline" href="docs.html#latest-section">查看文档页全部列表 →</a></p>
         </div>
       </section>
 
@@ -114,7 +124,10 @@
               <p class="section-eyebrow">BROWSE</p>
               <h2 id="cat-overview-heading">按分类浏览</h2>
             </div>
-            <p class="section-note">24 个分类的概览。点击任意分类，直接进入文档页对应章节。</p>
+            <p class="section-note">24 个分类的概览，数量多的排在前面。点击任意分类，直接进入文档页对应章节。</p>
+          </div>
+          <div class="field-notes">
+            <p>智能体编排 32 项、技能 15 项、可观测性与监控 35 项，排在最前面。</p>
           </div>
           <div id="cat-overview" class="cat-overview"></div>
         </div>

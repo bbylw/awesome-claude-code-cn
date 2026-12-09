@@ -572,3 +572,56 @@ a { color: var(--accent); }
   .resource-card { box-shadow: none; break-inside: avoid; }
   .doc-layout { display: block; }
 }
+
+/* ---------- 落地页 hero：搜索入口、热门分类、统计条 ---------- */
+.landing-search {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 6px 6px 20px; max-width: 560px; box-shadow: var(--shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  margin-bottom: 16px;
+}
+.landing-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(188, 70, 51, 0.14);
+}
+.landing-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font: inherit; font-size: 16px; color: var(--ink);
+}
+.landing-search input::placeholder { color: var(--ink-3); }
+
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero-chips .chip {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(188, 70, 51, 0.08); border: 1px solid rgba(188, 70, 51, 0.22);
+  color: var(--accent-dark); text-decoration: none; font-size: 13px; font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.hero-chips .chip small { color: var(--ink-3); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero-chips .chip:hover { background: rgba(188, 70, 51, 0.16); border-color: var(--accent); transform: translateY(-1px); }
+
+.hero-stats {
+  border-top: 1px solid var(--line); padding-top: 18px;
+}
+.hero-stats .stat strong { color: var(--accent-dark); }
+
+.latest-more { margin-top: 26px; }
+
+.field-notes {
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 18px; margin-bottom: 20px; color: var(--ink-2); font-size: 14px;
+}
+.field-notes p { margin: 0; }
+
+@media (max-width: 640px) {
+  .hero-grid { gap: 28px; }
+  .hero h1 { font-size: clamp(38px, 11vw, 52px); }
+  .hero-sub { font-size: 17px; }
+  .landing-search { max-width: none; }
+  .hero-cta .btn { flex: 1; }
+}
+@media (hover: none) {
+  .hero-chips .chip:hover { transform: none; }
+}
