@@ -231,11 +231,20 @@ a { color: var(--accent); }
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .cat-tile:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-hover); }
-.cat-tile-index {
-  flex: none; font-size: 12px; font-weight: 700; color: var(--accent);
-  background: rgba(188, 70, 51, 0.09); border-radius: 8px; padding: 4px 8px;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+/* 分类图标：每个分类一个描边图标，底色按 tint 轮换。 */
+.cat-tile-icon {
+  flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 12px;
+  transition: transform 0.25s ease;
 }
+.cat-tile-icon svg { width: 24px; height: 24px; display: block; }
+.cat-tile-icon.tint-0 { background: rgba(188, 70, 51, 0.10); color: var(--accent); }
+.cat-tile-icon.tint-1 { background: rgba(63, 109, 142, 0.10); color: #3f6d8e; }
+.cat-tile-icon.tint-2 { background: rgba(138, 90, 45, 0.12); color: #8a5a2d; }
+.cat-tile-icon.tint-3 { background: rgba(107, 91, 149, 0.10); color: #6b5b95; }
+.cat-tile-icon.tint-4 { background: rgba(62, 122, 106, 0.10); color: #3e7a6a; }
+.cat-tile-icon.tint-5 { background: rgba(150, 108, 32, 0.12); color: #966c20; }
+.cat-tile:hover .cat-tile-icon { transform: scale(1.08) rotate(-3deg); }
 .cat-tile-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .cat-tile-body strong {
   color: var(--ink); font-size: 15px;
@@ -624,4 +633,8 @@ a { color: var(--accent); }
 }
 @media (hover: none) {
   .hero-chips .chip:hover { transform: none; }
+  .cat-tile:hover .cat-tile-icon { transform: none; }
+}
+@media (forced-colors: active) {
+  .cat-tile-icon { forced-color-adjust: none; }
 }

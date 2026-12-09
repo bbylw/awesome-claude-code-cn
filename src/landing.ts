@@ -1,6 +1,7 @@
 import { buildLatest, getSummary } from './summary'
 import type { CategorySummary } from './data'
 import { card, el, initLenis, observeReveals, wireChrome, wireMenu } from './common'
+import { categoryIcon } from './category-icons'
 import './style.css'
 
 /** The drawer lists top categories, then a link to the docs page. */
@@ -56,11 +57,10 @@ function renderCategories(categories: CategorySummary[]) {
   const sorted = categories
     .map((s, idx) => ({ s, idx }))
     .sort((a, b) => b.s.count - a.s.count || a.idx - b.idx)
-  sorted.forEach(({ s }, rank) => {
+  sorted.forEach(({ s }) => {
     const tile = el('a', 'cat-tile reveal')
     tile.href = `docs.html#${s.slug}`
-    const idxEl = el('span', 'cat-tile-index', String(rank + 1).padStart(2, '0'))
-    tile.appendChild(idxEl)
+    tile.appendChild(categoryIcon(s.slug))
     const body = el('span', 'cat-tile-body')
     body.appendChild(el('strong', '', s.cnName))
     body.appendChild(el('small', '', s.name))
