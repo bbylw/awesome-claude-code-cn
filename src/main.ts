@@ -345,7 +345,7 @@ function init() {
   wireSearch()
   const heroDesc = document.getElementById('hero-desc')
   if (heroDesc) {
-    heroDesc.textContent = `当前同步 ${totalActive()} 个上游活跃条目，与中文 README 使用同一数据源。一个精心策划的技能、智能体、插件、钩子和其他令人惊叹的工具列表，用于增强您的 Claude Code 工作流程。`
+    heroDesc.textContent = `当前同步 ${totalActive()} 个上游活跃条目。一个精心策划的技能、智能体、插件、钩子和其他令人惊叹的工具列表，用于增强您的 Claude Code 工作流程。`
   }
 }
 
