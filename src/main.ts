@@ -45,6 +45,12 @@ function scrollToTarget(target: number | string | Element) {
   }
 }
 
+/** 上游 Date Added 形如 2026-12-04:22-33-50，只显示日期部分。 */
+function formatDate(raw: string): string {
+  const m = raw.match(/^\d{4}-\d{2}-\d{2}/)
+  return m ? m[0] : raw
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
   if (className) node.className = className
@@ -68,7 +74,7 @@ function card(row: ResourceRow, delayClass = ''): HTMLElement {
   const tags = el('div', 'card-tags')
   if (row.subcategoryCn) tags.appendChild(el('span', 'tag tag-sub', row.subcategoryCn))
   tags.appendChild(el('span', 'tag tag-main', row.categoryCn || row.category))
-  if (row.dateAdded) tags.appendChild(el('span', 'tag tag-date', row.dateAdded))
+  if (row.dateAdded) tags.appendChild(el('span', 'tag tag-date', formatDate(row.dateAdded)))
   inner.appendChild(tags)
 
   inner.appendChild(el('h3', 'resource-name', row.name))
@@ -240,10 +246,12 @@ function wireMenu() {
   const mobileMenu = document.getElementById('mobile-menu')
   const closeBtn = document.getElementById('close-menu') as HTMLButtonElement | null
   if (!toggle || !mobileMenu) return
+  const backdrop = document.getElementById('menu-backdrop')
   const setOpen = (open: boolean) => {
     mobileMenu.classList.toggle('active', open)
     toggle.setAttribute('aria-expanded', String(open))
     mobileMenu.setAttribute('aria-hidden', String(!open))
+    if (backdrop) backdrop.hidden = !open
     // 菜单打开时停住 Lenis，关闭后恢复；抽屉本身用 data-lenis-prevent 在 index.html 标注。
     if (lenis) {
       if (open) lenis.stop()
@@ -253,6 +261,7 @@ function wireMenu() {
   }
   toggle.addEventListener('click', () => setOpen(true))
   closeBtn?.addEventListener('click', () => setOpen(false))
+  document.getElementById('menu-backdrop')?.addEventListener('click', () => setOpen(false))
   mobileMenu.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => setOpen(false))
   })
@@ -295,14 +304,20 @@ function wireSpyAndBackTop() {
   document.querySelectorAll<HTMLElement>('#latest-section, [data-category-section]').forEach((s) => spy.observe(s))
 
   const backTop = document.getElementById('back-top') as HTMLButtonElement | null
-  if (backTop) {
-    const onScroll = () => {
-      backTop.hidden = window.scrollY < 700
+  const header = document.querySelector('.site-header')
+  const progress = document.getElementById('scroll-progress')
+  const onScroll = () => {
+    const y = window.scrollY
+    if (backTop) backTop.hidden = y < 700
+    header?.classList.toggle('scrolled', y > 8)
+    if (progress) {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    backTop.addEventListener('click', () => scrollToTarget(0))
   }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+  backTop?.addEventListener('click', () => scrollToTarget(0))
 }
 
 function observeReveals() {
@@ -361,16 +376,20 @@ function wireSearch() {
     })
     if (resultInfo) resultInfo.textContent = q ? `找到 ${hits} 项` : ''
     if (clearBtn) clearBtn.hidden = !q
+    const empty = document.getElementById('search-empty')
+    if (empty) empty.hidden = !(q && hits === 0)
   }
   input.addEventListener('input', () => {
     window.clearTimeout(debounce)
     debounce = window.setTimeout(apply, 120)
   })
-  clearBtn?.addEventListener('click', () => {
+  const clearSearch = () => {
     input.value = ''
     apply()
     input.focus()
-  })
+  }
+  clearBtn?.addEventListener('click', clearSearch)
+  document.getElementById('search-empty-clear')?.addEventListener('click', clearSearch)
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && input.value) {
       input.value = ''
