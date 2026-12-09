@@ -68,7 +68,6 @@ CN_SUBCATEGORY = {
     "Usage & Cost": "用量与成本",
     "Observability": "可观测性",
 }
-ATTR_LABEL = "归属"
 
 
 def slugify(name: str) -> str:
@@ -126,7 +125,7 @@ def format_entry(row: dict) -> str:
     author_name = md_text((row.get("Author Name") or "").strip())
     author_link = ((row.get("Author Link") or "").strip()).replace("<", "%3C").replace(">", "%3E")
     author = f"[{author_name}]({author_link})" if author_name and author_link else author_name
-    by = f" by {author}" if author else ""
+    by = f"，作者：{author}" if author else ""
     dash = f" - {desc}" if desc else ""
     bullet = f"- [{name}]({link}){by}{dash}"
     parsed = parse_github(link)
@@ -212,17 +211,7 @@ def main() -> int:
     lines += [
         "<!-- GENERATED FILE: do not edit directly. Run: pnpm run sync -->",
         "",
-        '<h3 align="center">选择您喜欢的风格:</h3>',
-        '<p align="center">',
-        '<a href="README_ALTERNATIVES/README_AWESOME.md"><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/badge-style-awesome.svg" alt="Awesome" height="28"></a>',
-        '<a href="README_ALTERNATIVES/README_EXTRA.md"><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/badge-style-extra.svg" alt="Extra" height="28"></a>',
-        '<a href="README_ALTERNATIVES/README_CLASSIC.md"><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/badge-style-classic.svg" alt="Classic" height="28"></a>',
-        '<a href="README_ALTERNATIVES/README_FLAT_ALL_AZ.md"><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/badge-style-flat.svg" alt="Flat" height="28"></a>',
-        "</p>",
-        "",
-        '<p align="center"><picture><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/awesome-claude-code-banner.png" alt="Awesome Claude Code" width="600"></picture></p>',
-        "",
-        "# Awesome Claude Code",
+        "# Awesome Claude Code 中文版",
         "",
         "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)",
         "",
@@ -250,7 +239,7 @@ def main() -> int:
         lines.append("")
     for name in ordered:
         cn = CN_CATEGORY.get(name, name)
-        lines += [f"## {cn}", "", f"<small>{ATTR_LABEL}：{name}（共 {len(by_cat[name])} 项）</small>", ""]
+        lines += [f"## {cn}", "", f"<small>共 {len(by_cat[name])} 项</small>", ""]
         direct = [r for r in by_cat[name] if not (r.get("Sub-Category") or "").strip()]
         for r in direct:
             lines.append(format_entry(r)); lines.append("")
@@ -258,13 +247,13 @@ def main() -> int:
             sub_rows = [r for r in by_cat[name] if r.get("Sub-Category") == sub]
             if not sub_rows:
                 continue
-            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", "", f"<small>{ATTR_LABEL}：{sub}（{name}）</small>", ""]
+            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", ""]
             for r in sub_rows:
                 lines.append(format_entry(r)); lines.append("")
         extra = sorted({r.get("Sub-Category") for r in by_cat[name] if r.get("Sub-Category") and r.get("Sub-Category") not in cats[name]["subcategories"]})
         for sub in extra:
             sub_rows = [r for r in by_cat[name] if r.get("Sub-Category") == sub]
-            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", "", f"<small>{ATTR_LABEL}：{sub}（{name}）</small>", ""]
+            lines += [f"### {CN_SUBCATEGORY.get(sub, sub)}", ""]
             for r in sub_rows:
                 lines.append(format_entry(r)); lines.append("")
         lines.append("<br>")
