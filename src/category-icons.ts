@@ -178,10 +178,10 @@ const FALLBACK = {
 }
 
 /** Decorative icon chip for a category slug. */
-export function categoryIcon(slug: string): HTMLSpanElement {
+export function categoryIcon(slug: string, variant = ''): HTMLSpanElement {
   const { icon, tint } = ICONS[slug] ?? FALLBACK
   const span = document.createElement('span')
-  span.className = `cat-tile-icon tint-${tint}`
+  span.className = `cat-tile-icon cat-icon-${variant} tint-${tint}`.trim()
   span.setAttribute('aria-hidden', 'true')
   span.innerHTML = icon
   return span

@@ -2,6 +2,7 @@ import { sectionCount, type CategorySection, type ResourceRow } from './data'
 import { buildLatest, getSummary } from './summary'
 import { getSections } from './sections'
 import { card, el, initLenis, markCurrent, observeReveals, scrollToTarget, wireChrome, wireMenu } from './common'
+import { categoryIcon } from './category-icons'
 import './style.css'
 
 /** Line up: desktop sidebar (fixed) + mobile horizontal strip, both list every category. */
@@ -59,14 +60,14 @@ function renderSections(sections: CategorySection[]) {
   const main = document.getElementById('sections')
   if (!main) return
   const fragment = document.createDocumentFragment()
-  sections.forEach((section, idx) => {
+  sections.forEach((section) => {
     const sec = el('section', 'cat-section')
     sec.id = section.slug
     sec.dataset.categorySection = section.slug
     const container = el('div', 'doc-container')
 
     const head = el('div', 'cat-head')
-    head.appendChild(el('span', 'cat-index', String(idx + 1).padStart(2, '0')))
+    head.appendChild(categoryIcon(section.slug))
     head.appendChild(el('h2', '', section.cnName))
     head.appendChild(el('span', 'cat-count', `共 ${sectionCount(section)} 项`))
     if (section.name !== section.cnName) head.appendChild(el('span', 'cat-en', section.name))
