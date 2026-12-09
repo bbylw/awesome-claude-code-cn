@@ -16,7 +16,7 @@
     "build": "node scripts/gen-data.mjs && vp build",
     "gen-data": "node scripts/gen-data.mjs",
     "preview": "vp preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node scripts/gen-data.mjs && tsc --noEmit"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
