@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* ============================================================
    Awesome Claude Code — 全面重构 UI（浅色编辑风）
@@ -25,8 +26,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 132px;
+  /* 平滑滚动由 Lenis接管（见 src/main.ts）。吸顶偏移只在手动 scrollTo 的 offset 里给，避免与 scroll-padding 叠加。 */
 }
 
 body {
@@ -264,7 +264,7 @@ a { color: var(--accent); }
 .section-head h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.25; }
 .section-note { color: var(--ink-2); font-size: 14px; max-width: 30em; }
 
-.cat-section { padding: 56px 0 4px; scroll-margin-top: 140px; }
+.cat-section { padding: 56px 0 4px; }
 .cat-head {
   display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
   padding-bottom: 16px; margin-bottom: 8px; border-bottom: 2px solid var(--ink);
@@ -427,7 +427,7 @@ a { color: var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html { scroll-behavior: auto; } /* Lenis 在该偏好下也会自动关闭平滑 */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

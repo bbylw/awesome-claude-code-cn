@@ -1,5 +1,49 @@
+import Lenis from 'lenis'
 import { buildLatest, buildSections, sectionCount, totalActive, type CategorySection, type ResourceRow } from './data'
 import './style.css'
+
+let lenis: Lenis | null = null
+
+/** 吸顶区高度：顶部栏约 65px + 分类条约 59px，取 124px；由手动 scrollTo 的 offset 避开。 */
+const ANCHOR_OFFSET = -124
+
+const reducedMotionQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+
+function initLenis() {
+  try {
+    lenis = new Lenis({
+      autoRaf: true,
+      duration: 1.1,
+      smoothWheel: true,
+      // anchors 关闭：自动锚点会与 scroll-padding-top 叠加导致落点过低，改手动控制。
+      anchors: false,
+      allowNestedScroll: true,
+    })
+  } catch {
+    lenis = null
+  }
+}
+
+function scrollToTarget(target: number | string | Element) {
+  const nearTop = typeof target === 'number' && target === 0
+  if (reducedMotionQuery?.matches) {
+    if (typeof target === 'number') window.scrollTo({ top: target })
+    else {
+      const elFound = typeof target === 'string' ? document.querySelector(target) : target
+      if (elFound instanceof HTMLElement) window.scrollTo({ top: elFound.getBoundingClientRect().top + window.scrollY + ANCHOR_OFFSET })
+    }
+    return
+  }
+  if (lenis) {
+    const opts = nearTop ? { duration: 1.1 } : { offset: ANCHOR_OFFSET, duration: 1.1 }
+    lenis.scrollTo(target as never, opts)
+  } else if (typeof target === 'number') {
+    window.scrollTo({ top: target, behavior: 'smooth' })
+  } else {
+    const elFound = typeof target === 'string' ? document.querySelector(target) : target
+    elFound?.scrollIntoView({ behavior: 'smooth' })
+  }
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
@@ -200,6 +244,11 @@ function wireMenu() {
     mobileMenu.classList.toggle('active', open)
     toggle.setAttribute('aria-expanded', String(open))
     mobileMenu.setAttribute('aria-hidden', String(!open))
+    // 菜单打开时停住 Lenis，关闭后恢复；抽屉本身用 data-lenis-prevent 在 index.html 标注。
+    if (lenis) {
+      if (open) lenis.stop()
+      else lenis.start()
+    }
     if (open) closeBtn?.focus()
   }
   toggle.addEventListener('click', () => setOpen(true))
@@ -213,18 +262,17 @@ function wireMenu() {
       toggle.focus()
     }
   })
-  // Smooth-scroll for in-page anchors.
+  // 页内锚点手动用 Lenis scrollTo（带 offset 避开吸顶区）；点击时先关移动菜单，菜单打开时 Lenis 已 stop，需先 start。
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       const href = (anchor as HTMLAnchorElement).getAttribute('href')
-      if (href && href.length > 1) {
-        const target = document.querySelector(href)
-        if (target) {
-          e.preventDefault()
-          target.scrollIntoView()
-          history.pushState(null, '', href)
-        }
-      }
+      if (!href || href.length === 1) return
+      const target = document.querySelector(href)
+      if (!target) return
+      e.preventDefault()
+      if (mobileMenu.classList.contains('active')) setOpen(false)
+      scrollToTarget(target as Element)
+      history.pushState(null, '', href)
     })
   })
 }
@@ -253,7 +301,7 @@ function wireSpyAndBackTop() {
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
-    backTop.addEventListener('click', () => window.scrollTo({ top: 0 }))
+    backTop.addEventListener('click', () => scrollToTarget(0))
   }
 }
 
@@ -339,6 +387,7 @@ function init() {
   renderStats(sections)
   renderLatest()
   renderSections(sections)
+  initLenis()
   wireMenu()
   wireSpyAndBackTop()
   observeReveals()
