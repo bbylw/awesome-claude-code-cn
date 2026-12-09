@@ -49,7 +49,7 @@ export function scrollToTarget(target: number | string | Element) {
   }
 }
 
-/** 上游 Date Added lets be 2026-12-04:22-33-50; show only the date part. */
+/** Upstream Date Added looks like 2026-12-04:22-33-50; show only the date part. */
 export function formatDate(raw: string): string {
   const m = raw.match(/^\d{4}-\d{2}-\d{2}/)
   return m ? m[0] : raw
@@ -112,6 +112,14 @@ export function card(row: ResourceRow, delayClass = ''): HTMLElement {
   return wrap
 }
 
+/** Set aria-current on the active same-page link in a nav host. */
+export function markCurrent(links: HTMLAnchorElement[], id: string) {
+  for (const l of links) {
+    if (l.dataset.target === id) l.setAttribute('aria-current', 'true')
+    else l.removeAttribute('aria-current')
+  }
+}
+
 /** Mobile drawer menu + same-page anchor handling via Lenis. */
 export function wireMenu() {
   const toggle = document.getElementById('menu-toggle') as HTMLButtonElement | null
@@ -129,6 +137,7 @@ export function wireMenu() {
       else lenis.start()
     }
     if (open) closeBtn?.focus()
+    else toggle.focus()
   }
   toggle.addEventListener('click', () => setOpen(true))
   closeBtn?.addEventListener('click', () => setOpen(false))

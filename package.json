@@ -13,7 +13,8 @@
     "sync": "python3 scripts/sync.py",
     "sync:upstream": "bash scripts/sync-upstream.sh",
     "dev": "vp dev",
-    "build": "vp build",
+    "build": "node scripts/gen-data.mjs && vp build",
+    "gen-data": "node scripts/gen-data.mjs",
     "preview": "vp preview",
     "typecheck": "tsc --noEmit"
   },

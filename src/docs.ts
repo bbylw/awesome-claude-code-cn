@@ -1,12 +1,7 @@
-import {
-  buildLatest,
-  buildSections,
-  sectionCount,
-  totalActive,
-  type CategorySection,
-  type ResourceRow,
-} from './data'
-import { card, el, initLenis, observeReveals, scrollToTarget, wireChrome, wireMenu } from './common'
+import { sectionCount, type CategorySection, type ResourceRow } from './data'
+import { buildLatest, getSummary } from './summary'
+import { getSections } from './sections'
+import { card, el, initLenis, markCurrent, observeReveals, scrollToTarget, wireChrome, wireMenu } from './common'
 import './style.css'
 
 /** Line up: desktop sidebar (fixed) + mobile horizontal strip, both list every category. */
@@ -108,6 +103,8 @@ function wireSpy() {
   const stripLinks = [...document.querySelectorAll<HTMLAnchorElement>('.doc-strip-link')]
   const setActive = (id: string) => {
     for (const l of sideLinks) l.classList.toggle('active', l.dataset.target === id)
+    markCurrent(sideLinks, id)
+    markCurrent(stripLinks, id)
     for (const l of stripLinks) {
       const on = l.dataset.target === id
       l.classList.toggle('active', on)
@@ -143,29 +140,55 @@ function wireSearch() {
   const resultInfo = document.getElementById('search-result')
   const clearBtn = document.getElementById('search-clear') as HTMLButtonElement | null
   if (!input) return
+
+  // Cache every card once; filtering then never re-reads the DOM for text.
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-search]')].map((node) => ({
+    node,
+    hay: node.dataset.search ?? '',
+  }))
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-category-section]')]
+  const subHeads = [...document.querySelectorAll<HTMLElement>('.subcat-title')]
+  const latestSection = document.getElementById('latest-section')
+
   let debounce = 0
   const apply = () => {
     const q = input.value.trim().toLowerCase()
     const terms = q.split(/\s+/).filter(Boolean)
     let hits = 0
-    document.querySelectorAll<HTMLElement>('[data-search]').forEach((node) => {
-      const hay = node.dataset.search ?? ''
+    for (const { node, hay } of cards) {
       const hit = terms.length === 0 || terms.every((t) => hay.includes(t))
       node.style.display = hit ? '' : 'none'
       if (hit && q) hits++
-    })
-    document.querySelectorAll<HTMLElement>('[data-category-section]').forEach((sec) => {
+    }
+    for (const sec of sections) {
       if (!q) {
         sec.style.display = ''
-        return
+        continue
       }
-      const anyVisible = sec.querySelector('[data-search]:not([style*="none"])')
-      sec.style.display = anyVisible ? '' : 'none'
-    })
+      sec.style.display = sec.querySelector('[data-search]:not([style*="none"])') ? '' : 'none'
+    }
+    // Hide subcategory headings that lost all their cards.
+    for (const head of subHeads) {
+      if (!q) {
+        head.style.display = ''
+        continue
+      }
+      let sib = head.nextElementSibling
+      let any = false
+      while (sib && !sib.classList.contains('subcat-title')) {
+        if (sib.querySelector?.('[data-search]:not([style*="none"])')) { any = true; break }
+        sib = sib.nextElementSibling
+      }
+      head.style.display = any ? '' : 'none'
+    }
+    if (latestSection) latestSection.style.display = q ? 'none' : ''
     if (resultInfo) resultInfo.textContent = q ? `找到 ${hits} 项` : ''
     if (clearBtn) clearBtn.hidden = !q
     const empty = document.getElementById('search-empty')
     if (empty) empty.hidden = !(q && hits === 0)
+    // Keep the query in the URL so a search can be shared or refreshed.
+    const url = q ? `?q=${encodeURIComponent(input.value.trim())}` : location.pathname
+    history.replaceState(null, '', url)
   }
   input.addEventListener('input', () => {
     window.clearTimeout(debounce)
@@ -184,6 +207,13 @@ function wireSearch() {
       apply()
     }
   })
+
+  // Restore a query from the URL (?q=技能) on load.
+  const initial = new URLSearchParams(location.search).get('q')
+  if (initial) {
+    input.value = initial
+    apply()
+  }
 }
 
 function initDeepLink() {
@@ -196,13 +226,14 @@ function initDeepLink() {
 }
 
 function init() {
-  const sections = buildSections()
+  const sections = getSections()
   renderSideNav(sections)
   renderMobileMenu(sections)
   renderLatest()
   renderSections(sections)
+  const summary = getSummary()
   const footerCount = document.getElementById('footer-count')
-  if (footerCount) footerCount.textContent = `共 ${totalActive()} 项资源 · ${sections.length} 个分类`
+  if (footerCount) footerCount.textContent = `共 ${summary.total} 项资源 · ${sections.length} 个分类`
   initLenis()
   wireMenu()
   wireChrome()
