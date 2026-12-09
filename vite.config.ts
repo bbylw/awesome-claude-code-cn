@@ -7,6 +7,14 @@ export default defineConfig({
   // CSS/JS and public assets resolve correctly in both places.
   base: './',
   plugins: [tailwindcss() as never],
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        docs: 'docs.html',
+      },
+    },
+  },
   server: {
     host: true,
     port: 5173,
