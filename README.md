@@ -57,7 +57,7 @@ _精选最顶级资源的合集，献给最厉害的智能体 [Claude Code](http
 - [创意媒体](#创意媒体)
 - [基础设施与 DevOps](#基础设施与-devops)
 - [安全](#安全)
-- [代理编排](#代理编排)
+- [智能体编排](#智能体编排)
   - [Ralph Wiggum](#ralph-wiggum)
   - [动态工作流](#动态工作流)
   - [SDLC](#sdlc)
@@ -520,7 +520,7 @@ _精选最顶级资源的合集，献给最厉害的智能体 [Claude Code](http
 - [Trail of Bits Security Skills](https://github.com/trailofbits/skills) by [Trail of Bits](https://github.com/trailofbits) - 非常专业的十余个安全技能合集，做代码审计与漏洞检测。含用 CodeQL 和 Semgrep 的静态分析、跨代码库变体分析、修复验证和差异代码审查。  
 <img src="https://img.shields.io/github/created-at/trailofbits/skills?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="created">&nbsp;&nbsp;<img src="https://img.shields.io/github/last-commit/trailofbits/skills?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="last-commit">&nbsp;&nbsp;<img src="https://img.shields.io/github/license/trailofbits/skills?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="license">&nbsp;&nbsp;<img src="https://img.shields.io/github/stars/trailofbits/skills?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="stars">
 
-## 代理编排
+## 智能体编排
 
 - [AB Method](https://github.com/ayoubben18/ab-method) by [Ayoub Bensalah](https://github.com/ayoubben18) - 有原则、规格驱动的工作流，用 Claude Code 专门子智能体把大问题变成聚焦的增量使命。包含斜杠命令、子智能体和针对 SDLC 具体环节的专门工作流。  
 <img src="https://img.shields.io/github/created-at/ayoubben18/ab-method?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="created">&nbsp;&nbsp;<img src="https://img.shields.io/github/last-commit/ayoubben18/ab-method?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="last-commit">&nbsp;&nbsp;<img src="https://img.shields.io/github/license/ayoubben18/ab-method?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="license">&nbsp;&nbsp;<img src="https://img.shields.io/github/stars/ayoubben18/ab-method?style=flat-square&labelColor=2b2b2b&color=6b6b6b" alt="stars">

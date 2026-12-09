@@ -44,7 +44,7 @@ HEADINGS = {
     "Creative Media": "创意媒体",
     "Infrastructure & DevOps": "基础设施与 DevOps",
     "Security": "安全",
-    "Agent Orchestration": "代理编排",
+    "Agent Orchestration": "智能体编排",
     "Ralph Wiggum": "Ralph Wiggum",
     "Dynamic Workflows": "动态工作流",
     "SDLC": "SDLC",
