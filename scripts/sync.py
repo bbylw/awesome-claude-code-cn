@@ -211,6 +211,8 @@ def main() -> int:
     lines += [
         "<!-- GENERATED FILE: do not edit directly. Run: pnpm run sync -->",
         "",
+        '<p align="center"><picture><img src="https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/assets/awesome-claude-code-banner.png" alt="Awesome Claude Code" width="600"></picture></p>',
+        "",
         "# Awesome Claude Code 中文版",
         "",
         "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)",
