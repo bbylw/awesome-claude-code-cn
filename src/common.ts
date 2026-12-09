@@ -107,7 +107,7 @@ export function card(row: ResourceRow, delayClass = ''): HTMLElement {
   } else {
     foot.appendChild(el('span', '', row.categoryCn || row.category))
   }
-  if (row.link) foot.appendChild(el('span', 'card-arrow', '打开 ↗'))
+  if (row.link) foot.appendChild(el('span', 'card-arrow', '打开'))
   wrap.appendChild(foot)
   return wrap
 }

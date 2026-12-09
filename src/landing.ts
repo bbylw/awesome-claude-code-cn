@@ -8,7 +8,7 @@ import './style.css'
 function renderMobileNav(categories: CategorySummary[]) {
   const host = document.getElementById('mobile-nav')
   if (!host) return
-  const docs = el('a', 'mobile-nav-docs', '浏览全部资源 →')
+  const docs = el('a', 'mobile-nav-docs', '浏览全部资源')
   docs.href = 'docs.html'
   host.appendChild(docs)
   for (const s of categories.slice(0, 8)) {
@@ -66,7 +66,6 @@ function renderCategories(categories: CategorySummary[]) {
     body.appendChild(el('small', '', s.name))
     tile.appendChild(body)
     tile.appendChild(el('span', 'cat-tile-count', `${s.count} 项`))
-    tile.appendChild(el('span', 'cat-tile-arrow', '→'))
     host.appendChild(tile)
   })
 }
